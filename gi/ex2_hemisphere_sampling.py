@@ -48,21 +48,42 @@ from scaffold.vec import Vec
 def sample_uniform_hemisphere(rng):
     """Uniformly distributed direction on the +z hemisphere.
     Returns (Vec, pdf)."""
-    # TODO
-    raise NotImplementedError
+    x,y,z = 10,10,10
+    while math.sqrt(x**2+y**2+z**2)>1:
+        x=2*rng.random()-1
+        y=2*rng.random()-1
+        z=2*rng.random()-1
+    
+
+    v = Vec(x,y,abs(z))
+    v = v.norm()
+
+    return (v, 1/(2*math.pi))
 
 
 def sample_cosine_hemisphere(rng):
     """Cosine-distributed direction on the +z hemisphere.
     Returns (Vec, pdf)."""
-    # TODO
-    raise NotImplementedError
+    x = 10
+    y=10
+    while (x**2+y**2 >1):
+        x = 2*rng.random()-1
+        y = 2*rng.random()-1
+    
+    z = math.sqrt(1-(x**2 + y**2))
+
+    v = Vec(x,y,abs(z))
+    
+    return v,  v.z/math.pi
 
 
 def estimate(g, sampler, n, rng):
     """Monte Carlo estimate of the integral of g(w) over the hemisphere."""
-    # TODO
-    raise NotImplementedError
+    sum1 = 0
+    for i in range(n):
+        w, pdf = sampler(rng)
+        sum1+=g(w)
+    return sum1/n
 
 
 # --- integrands ------------------------------------------------------------
