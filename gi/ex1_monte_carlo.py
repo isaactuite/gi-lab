@@ -32,8 +32,12 @@ def f(x):
 def estimate(f, n, rng):
     """Monte Carlo estimate of the integral of f over [0, 1] using n samples.
     Use rng.random() for uniform random numbers in [0, 1)."""
-    # TODO
-    raise NotImplementedError
+    sum1=0
+    for i in range(n):
+        sum1+=f(rng.random())
+    return sum1/n
+
+    
 
 
 def main():
