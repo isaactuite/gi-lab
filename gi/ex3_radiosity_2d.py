@@ -57,21 +57,52 @@ Q&A material:
   * What does the cost of computing F grow like with the number of patches?
 """
 import numpy as np
+import math
 
 from scaffold import scene2d
 
 
 def form_factor_matrix(segments):
     """F[i, j] = fraction of light leaving segment i that arrives at segment j."""
-    # TODO
-    raise NotImplementedError
+    N = len(segments)
+    F = np.zeros((N, N))
+
+    for i in range(len(segments)):
+        for j in range(len(segments)):
+            if i == j:
+                continue
+
+            d = segments[j].mid - segments[i].mid
+            r = np.linalg.norm(d)
+            d = d/r
+            cos_i = np.dot(segments[i].normal, d)
+            cos_j = np.dot(segments[j].normal, -d)
+            if (cos_i <= 0 or cos_j <= 0):
+                continue
+            if not scene2d.visible(i, j, segments):
+                continue
+
+            Fij = ((cos_i*cos_j)/(2*r)) * segments[j].length
+            F[i][j] = Fij
+    return F
+
+
 
 
 def solve(segments, F, iterations):
     """Iterate B = E + rho * (F @ B), starting from B = E.
     Returns a list [B_0, B_1, ..., B_iterations], each of shape (N, 3)."""
-    # TODO
-    raise NotImplementedError
+    N = len(F)
+    E = np.array([s.emission for s in segments])
+    rho = np.array([s.albedo for s in segments])
+    B = E
+    ans = [B]
+    for i in range(iterations):
+        B = E + rho * (F@B)
+        ans.append(B)
+        print(ans)
+
+    return ans
 
 
 def main():
